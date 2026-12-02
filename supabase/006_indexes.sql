@@ -1,0 +1,20 @@
+-- Índices de desempenho (chaves estrangeiras e consultas da agenda)
+create index if not exists ac_appt_service_idx on ac_appointments (service_id);
+create index if not exists ac_appt_prof_start_idx on ac_appointments (professional_id, starts_at);
+create index if not exists ac_appt_status_start_idx on ac_appointments (status, starts_at);
+create index if not exists ac_comm_prof_idx on ac_commissions (professional_id);
+create index if not exists ac_msg_campaign_idx on ac_messages (campaign_id);
+create index if not exists ac_msg_client_idx on ac_messages (client_id);
+create index if not exists ac_pay_sale_idx on ac_payments (sale_id);
+create index if not exists ac_port_prof_idx on ac_portfolio (professional_id);
+create index if not exists ac_ps_service_idx on ac_professional_services (service_id);
+create index if not exists ac_rev_client_idx on ac_reviews (client_id);
+create index if not exists ac_rev_prof_idx on ac_reviews (professional_id);
+create index if not exists ac_si_product_idx on ac_sale_items (product_id);
+create index if not exists ac_si_prof_idx on ac_sale_items (professional_id);
+create index if not exists ac_si_sale_idx on ac_sale_items (sale_id);
+create index if not exists ac_si_service_idx on ac_sale_items (service_id);
+create index if not exists ac_sales_appt_idx on ac_sales (appointment_id);
+create index if not exists ac_sales_client_idx on ac_sales (client_id);
+create index if not exists ac_staff_prof_idx on ac_staff (professional_id);
+create index if not exists ac_toff_prof_idx on ac_time_off (professional_id);
