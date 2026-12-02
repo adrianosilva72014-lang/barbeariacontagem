@@ -549,3 +549,8 @@ body{font-size:14.5px}
 .display,h1.display{font-size:clamp(26px,4.5vw,38px)}
 @media(min-width:1024px){.main{padding:22px 28px 48px}.topbar h1{font-size:32px}.sidebar{padding:18px 12px}.sidebar nav a{height:40px}}
 @media(max-width:600px){.topbar h1{font-size:24px}}
+.fly-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fly-opt{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:16px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px;font-weight:600;transition:border-color .2s,transform .2s}
+.fly-opt canvas{width:100%;height:auto;border-radius:11px;display:block;background:#111}
+.fly-opt.on{border-color:var(--gold);color:var(--text);box-shadow:0 0 0 3px rgba(197,164,109,.18)}
+.fly-opt:active{transform:scale(.98)}
