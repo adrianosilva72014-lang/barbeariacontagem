@@ -134,7 +134,7 @@ const Auth = {
   store(j) { if (!j.access_token) return null; const s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), user: j.user }; this.save(s); return s; },
   async signIn(email, password) { return this.store(await this.call('token?grant_type=password', { email, password })); },
   async signUp(email, password, name) {
-    const j = await this.call('signup', { email, password, data: { full_name: name }, });
+    const j = await this.call(`signup?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { email, password, data: { full_name: name } });
     return { session: this.store(j), user: j.user || j };
   },
   async recover(email) { return this.call('recover', { email, redirect_to: location.origin + location.pathname }); },
