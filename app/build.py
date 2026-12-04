@@ -12,7 +12,7 @@ html = html.replace('<script>/*LOGO*/</script>\n', '').replace('/*JS*/', js.repl
 os.makedirs(os.path.join(D, 'assets'), exist_ok=True)
 open(os.path.join(D, 'index.html'), 'w', encoding='utf-8').write(html)
 for f in ['manifest.webmanifest', 'sw.js']: shutil.copy(os.path.join(S, f), D)
-for f in ['icon-64.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'logo-original.png', 'logo-t-640.webp', 'logo-light-640.webp', 'logo-t-1600.png', 'logo-light-1600.png']: shutil.copy(os.path.join(R, 'assets', f), os.path.join(D, 'assets'))
+for f in ['icon-64.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'logo-original.png', 'logo-t-640.webp', 'logo-light-640.webp', 'logo-t-1600.png', 'logo-light-1600.png', 'anderson-949.webp', 'anderson-640.webp', 'anderson-avatar.webp', 'og-image.jpg']: shutil.copy(os.path.join(R, 'assets', f), os.path.join(D, 'assets'))
 print('dist/index.html', round(len(html) / 1024), 'KB')
 
 # Versão de demonstração (backend simulado em memória) para apresentação
@@ -20,5 +20,5 @@ DD = os.path.join(R, 'dist-demo'); os.makedirs(os.path.join(DD, 'assets'), exist
 demo = html.replace(open(os.path.join(S, 'config.js'), encoding='utf-8').read(), open(os.path.join(S, 'demo.js'), encoding='utf-8').read().replace('</script>', '<\\/script>'))
 demo = demo.replace('<title>Anderson Clarkson Concept</title>', '<title>Anderson Clarkson Concept · Demonstração</title>').replace('<link rel="manifest" href="manifest.webmanifest">\n', '')
 open(os.path.join(DD, 'index.html'), 'w', encoding='utf-8').write(demo)
-for f in ['icon-64.png', 'icon-180.png', 'logo-t-640.webp', 'logo-light-640.webp']: shutil.copy(os.path.join(R, 'assets', f), os.path.join(DD, 'assets'))
+for f in ['icon-64.png', 'icon-180.png', 'logo-t-640.webp', 'logo-light-640.webp', 'anderson-949.webp', 'anderson-640.webp', 'anderson-avatar.webp']: shutil.copy(os.path.join(R, 'assets', f), os.path.join(DD, 'assets'))
 print('dist-demo/index.html ok')

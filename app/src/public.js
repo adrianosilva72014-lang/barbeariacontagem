@@ -23,7 +23,7 @@ route('/agendar', async ({ query }) => {
             ${B.whatsapp ? `<a class="btn sm" href="${waLink(B.whatsapp, 'Olá! Vim pelo link de agendamento.')}" target="_blank" rel="noopener">${icon('chat')} WhatsApp</a>` : ''}
             ${B.instagram ? `<a class="btn sm" href="https://instagram.com/${esc(B.instagram.replace(/^@/, ''))}" target="_blank" rel="noopener">${icon('insta')} Instagram</a>` : ''}
             <button class="btn sm" data-share>${icon('share')} Compartilhar</button>
-            ${themeBtn('sm')}<a class="btn sm ghost" href="#/login" title="Área do salão">${icon('lock')}</a>
+            <a class="btn sm" href="#/site">${icon('home')} Site</a>${themeBtn('sm')}<a class="btn sm ghost" href="#/login" title="Área do salão">${icon('lock')}</a>
           </div></div></section>
       ${!B.online_booking_enabled ? '<div class="pub-sec"><div class="notice">O agendamento online está temporariamente pausado. Fale com o salão pelo WhatsApp.</div></div>' : ''}
       <div class="pub-sec"><div class="tabs">${[['servicos', 'Serviços'], ['avaliacoes', 'Avaliações'], ['portfolio', 'Portfólio'], ['detalhes', 'Detalhes']].map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -192,3 +192,75 @@ route('/avaliar', async ({ parts }) => {
   $$('[data-r]').forEach((b) => (b.onclick = () => { rating = +b.dataset.r; $$('[data-r]').forEach((x) => x.classList.toggle('on', +x.dataset.r <= rating)); $('#send').disabled = false; }));
   $('#send').onclick = (e) => busy(e.currentTarget, async () => { await db.rpc('ac_submit_review', { p_token: token, p_rating: rating, p_comment: $('#cm').value }); c.innerHTML = `<div style="text-align:center"><div class="success-ic">${icon('check')}</div><h2 class="serif" style="font-size:28px">Muito obrigado!</h2><p class="muted">Sua avaliação foi registrada.</p><a class="btn gold" href="#/agendar">Agendar novamente</a></div>`; });
 }, { public: true, title: 'Avaliar' });
+
+/* ---------- Site de apresentação (página inicial pública) ---------- */
+const SITE_PHOTO = 'assets/anderson-949.webp';
+const SITE_PHOTO_SM = 'assets/anderson-640.webp';
+// Destaques que aparecem como "Serviços populares" no perfil do Booksy
+const SITE_POPULAR = ['Corte de Cabelo Masculino', 'Corte Cabelo Feminino', 'Mechas grande abaixo do ombro', 'Designer sobrancelha henna', 'Progressiva M', 'Hidratação'];
+// Avaliações reais publicadas no Booksy (nota 5,0)
+const SITE_QUOTES = ['Excelente profissional. O melhor de Contagem!', 'É o melhor da região, cuidado e carinho com a nossa beleza.'];
+route('/site', async () => {
+  document.body.innerHTML = `<div class="site"><div class="site-hero"><div class="site-photo"><img src="${SITE_PHOTO_SM}" alt=""></div><div class="site-copy">${skeleton(3, 40)}</div></div></div>`;
+  try { await loadPublic(); } catch (e) { document.body.innerHTML = `<div class="auth-wrap"><div class="card auth-card">${emptyState('ban', 'Página indisponível', e.message, '<button class="btn gold" onclick="location.reload()">Tentar de novo</button>')}</div></div>`; return; }
+  const B = PUB.business || {}; const R = PUB.rating || {};
+  const ig = B.instagram ? B.instagram.replace(/^@/, '') : '';
+  const wa = B.whatsapp ? waLink(B.whatsapp, 'Olá! Vim pelo site e gostaria de agendar um horário.') : '';
+  const cats = []; PUB.services.forEach((s) => { const c = s.category || 'Serviços'; let o = cats.find((x) => x.name === c); if (!o) cats.push((o = { name: c, list: [] })); o.list.push(s); });
+  const minPrice = (l) => { const p = l.filter((s) => s.price_mode !== 'consult' && +s.price > 0).map((s) => +s.price); return p.length ? Math.min(...p) : null; };
+  const popular = SITE_POPULAR.map((n) => PUB.services.find((s) => s.name === n)).filter(Boolean);
+  const hours = B.business_hours || {};
+  const book = (sid) => `#/agendar${sid ? '?servico=' + sid : ''}`;
+  const appReviews = (PUB.reviews || []).filter((r) => r.comment).slice(0, 4);
+  document.body.innerHTML = `<div class="site page-enter">
+    <nav class="site-nav"><a href="#/site" class="site-brand">${brandLogo('', 'height:34px;width:auto')}</a>
+      <div class="site-links"><a href="#servicos" data-jump>Serviços</a><a href="#equipe" data-jump>Equipe</a><a href="#avaliacoes" data-jump>Avaliações</a><a href="#local" data-jump>Localização</a></div>
+      <div class="row" style="gap:6px">${themeBtn('sm')}<a class="btn gold sm" href="${book()}">Agendar</a></div></nav>
+
+    <header class="site-hero">
+      <div class="site-photo"><img src="${SITE_PHOTO}" srcset="${SITE_PHOTO_SM} 640w, ${SITE_PHOTO} 949w" sizes="(min-width:900px) 46vw, 100vw" alt="Anderson Clarkson" fetchpriority="high"></div>
+      <div class="site-copy">
+        <span class="eyebrow">${esc(B.tagline || 'Hair Concept')}${B.city ? ' · ' + esc(String(B.city).split(/[–,-]/)[0].trim()) : ''}</span>
+        <h1 class="site-title">Anderson<br>Clarkson</h1>
+        <p class="site-lead">Cortes, mechas, coloração, escova e tratamentos com atendimento exclusivo.</p>
+        <div class="site-rating">${stars(5)}<span><b>5,0</b> no Booksy · 77 avaliações</span></div>
+        <div class="row wrap" style="gap:10px;margin-top:6px"><a class="btn gold lg" href="${book()}">${icon('calendar')} Agendar horário</a>${wa ? `<a class="btn lg" href="${wa}" target="_blank" rel="noopener">${icon('chat')} WhatsApp</a>` : ''}</div>
+        ${ig ? `<a class="site-ig" href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">${icon('insta')} @${esc(ig)}</a>` : ''}
+      </div>
+    </header>
+
+    ${popular.length ? `<section class="site-sec"><div class="site-h"><span class="eyebrow">Mais procurados</span><h2>Agende em poucos toques</h2></div>
+      <div class="site-pop">${popular.map((s) => `<a class="site-pop-item" href="${book(s.id)}"><div class="grow"><b>${esc(s.name)}</b><span>${hm(s.duration_min)}</span></div><div class="site-price">${esc(priceLabel(s))}</div>${icon('right')}</a>`).join('')}</div></section>` : ''}
+
+    <section class="site-sec" id="servicos"><div class="site-h"><span class="eyebrow">Serviços</span><h2>${PUB.services.length} serviços para você</h2></div>
+      <div class="site-cats">${cats.map((c, i) => { const mp = minPrice(c.list); return `<details class="site-cat" ${i === 0 ? 'open' : ''}><summary><div class="grow"><b>${esc(c.name)}</b><span>${c.list.length} serviço${c.list.length > 1 ? 's' : ''}${mp ? ' · a partir de ' + brl(mp).replace(/,00$/, '') : ''}</span></div>${icon('down')}</summary>
+        <div class="site-cat-list">${c.list.map((s) => `<a href="${book(s.id)}"><span class="grow">${esc(s.name)}<small>${hm(s.duration_min)}</small></span><b>${esc(priceLabel(s))}</b></a>`).join('')}</div></details>`; }).join('')}</div>
+      <div style="text-align:center;margin-top:16px"><a class="btn gold lg" href="${book()}">${icon('calendar')} Ver horários disponíveis</a></div></section>
+
+    ${PUB.professionals.length ? `<section class="site-sec" id="equipe"><div class="site-h"><span class="eyebrow">Equipe</span><h2>Quem cuida de você</h2></div>
+      <div class="site-team">${PUB.professionals.map((p) => `<div class="site-pro">${avatar(p.name, p.photo_url, 'lg')}<div><b>${esc(p.name)}</b>${p.specialties ? `<span>${esc(p.specialties)}</span>` : ''}</div></div>`).join('')}</div></section>` : ''}
+
+    ${PUB.portfolio.length ? `<section class="site-sec"><div class="site-h"><span class="eyebrow">Portfólio</span><h2>Trabalhos</h2></div><div class="gallery">${PUB.portfolio.slice(0, 12).map((p) => `<div class="g"><img src="${esc(p.image_url)}" alt="${esc(p.description || 'Trabalho')}" loading="lazy"></div>`).join('')}</div></section>` : ''}
+
+    <section class="site-sec" id="avaliacoes"><div class="site-h"><span class="eyebrow">Avaliações</span><h2>Nota máxima dos clientes</h2></div>
+      <div class="site-reviews"><div class="site-score"><div class="display">5,0</div>${stars(5)}<span>77 avaliações no Booksy</span></div>
+        ${[...SITE_QUOTES.map((q) => ({ t: q, a: 'Cliente · Booksy' })), ...appReviews.map((r) => ({ t: r.comment, a: `${r.author} · ${fmtDate(isoDateOf(r.date), { year: true })}` }))].map((q) => `<blockquote class="site-quote"><p>“${esc(q.t)}”</p><cite>${esc(q.a)}</cite></blockquote>`).join('')}</div></section>
+
+    <section class="site-sec" id="local"><div class="site-h"><span class="eyebrow">Localização</span><h2>Venha nos visitar</h2></div>
+      <div class="site-local"><div class="card">
+        ${B.address ? `<a class="site-addr" href="https://maps.google.com/?q=${enc((B.address || '') + ', ' + (B.city || ''))}" target="_blank" rel="noopener">${icon('pin')}<span><b>${esc(B.address)}</b><small>${esc(B.city || '')}</small></span>${icon('right')}</a>` : ''}
+        <div class="divider"></div><h3 style="margin-bottom:8px">Horário de funcionamento</h3>
+        <table class="table">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<tr class="${d === dow(todayISO()) ? 'site-today' : ''}"><td>${WDL[d]}</td><td class="r ${hours[d] ? '' : 'muted'}">${esc(hours[d] || 'Fechado')}</td></tr>`).join('')}</table></div>
+        <div class="card site-cta-card"><h3>Pronto para o seu horário?</h3><p class="muted">Escolha o serviço, o profissional e o horário. A confirmação chega em instantes.</p>
+          <a class="btn gold lg block" href="${book()}">${icon('calendar')} Agendar agora</a>
+          ${wa ? `<a class="btn block" style="margin-top:10px" href="${wa}" target="_blank" rel="noopener">${icon('chat')} ${esc(fmtPhone(B.whatsapp))}</a>` : ''}
+          ${ig ? `<a class="btn block ghost" style="margin-top:6px" href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">${icon('insta')} @${esc(ig)}</a>` : ''}</div></div></section>
+
+    <footer class="site-foot">${brandLogo('', 'width:170px;margin:0 auto')}<p>© ${todayISO().slice(0, 4)} ${esc(B.name || 'Anderson Clarkson Concept')}</p><a href="#/login">${icon('lock')} Área do salão</a></footer>
+    <div class="site-sticky"><a class="btn gold lg" href="${book()}">${icon('calendar')} Agendar horário</a></div>
+  </div>`;
+  $$('[data-jump]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  // barra fixa de agendamento só aparece depois do topo
+  const sticky = $('.site-sticky'); const hero = $('.site-hero');
+  if ('IntersectionObserver' in window && sticky && hero) new IntersectionObserver(([en]) => sticky.classList.toggle('on', !en.isIntersecting), { threshold: 0.15 }).observe(hero);
+}, { public: true, title: 'Anderson Clarkson' });

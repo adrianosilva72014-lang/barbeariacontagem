@@ -60,7 +60,7 @@ async function render() {
   }
   const key = '/' + (parts[0] || '');
   const r = ROUTES[key];
-  if (!r || key === '/') return go(Auth.session ? '/inicio' : '/agendar');
+  if (!r || key === '/') return go(Auth.session ? '/inicio' : '/site');
   if (r.public) { document.title = (r.title || 'Agendar') + ' · Anderson Clarkson Concept'; return r.fn({ parts, query, seq }); }
   if (!Auth.session) return go('/login');
   try {
